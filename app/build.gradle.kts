@@ -6,8 +6,7 @@ plugins {
 android {
     namespace = "com.example.combateff4"
     compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
+        version = release(37) {
         }
     }
 

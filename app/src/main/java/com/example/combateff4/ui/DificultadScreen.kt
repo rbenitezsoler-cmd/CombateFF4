@@ -10,6 +10,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.combateff4.model.Dificultad
 
+/**
+ * Pantalla post elegir grupo y define a cuantos enemigos te enfrentas.
+ */
+
 @Composable
 fun DificultadScreen(onElegir: (Dificultad) -> Unit) {
     Column(

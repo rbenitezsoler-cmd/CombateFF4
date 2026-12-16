@@ -15,10 +15,21 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.combateff4.model.Dificultad
-import com.combateff4.ui.batalla.CombateScreen
+import com.example.combateff4.ui.batalla.CombateScreen
 import com.example.combateff4.ui.DificultadScreen
 import com.example.combateff4.ui.theme.CombateFF4Theme
 import androidx.compose.foundation.layout.Box
+import com.example.combateff4.model.TrabajoJugador
+import com.example.combateff4.ui.SeleccionPersonajes
+
+/**
+* Clase principal del proyecto
+*
+* @author   Rubén Benítez Soler
+* @author   Claude
+* @version  0
+*
+* */
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,16 +48,33 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNav() {
     val nav = rememberNavController()
-    NavHost(navController = nav, startDestination = "dificultad") {
-        composable("dificultad") {
-            DificultadScreen { d -> nav.navigate("combate/${d.name}") }
+    NavHost(navController = nav, startDestination = "selector") {
+        composable("selector") {
+            SeleccionPersonajes { elegidos ->
+                nav.navigate("dificultad/${elegidos.joinToString("-") {it.name}}")
+            }
         }
         composable(
-            route = "combate/{dificultad}",
-            arguments = listOf(navArgument("dificultad") { type = NavType.StringType })
+            route = "dificultad/{personajes}",
+            arguments = listOf(navArgument("personajes") {type = NavType.StringType})
+        ) { entry ->
+            val personajes = entry.arguments?.getString("personajes") ?: "GUERRERO"
+            DificultadScreen{d -> nav.navigate("combate/${d.name}/${personajes}")}
+        }
+
+        composable(
+            route = "combate/{dificultad}/{personajes}",
+            arguments = listOf(
+                navArgument("dificultad") {type = NavType.StringType},
+                navArgument("personajes") {type = NavType.StringType}
+            )
         ) { entry ->
             val d = Dificultad.valueOf(entry.arguments?.getString("dificultad") ?: "FACIL")
-            CombateScreen(dificultad = d)
+            val personajes = (entry.arguments?.getString("personajes") ?: "GUERRERO")
+                .split("-")
+                .map{TrabajoJugador.valueOf(it)}
+            CombateScreen(dificultad = d, personajes = personajes)
         }
+
     }
 }
